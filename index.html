@@ -3,169 +3,297 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MONEY DAILY</title>
-
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  margin: 0;
-  padding: 20px;
-}
-.container {
-  max-width: 600px;
-  margin: auto;
-}
-h1 {
-  text-align: center;
-  color: #38e07b;
-}
-.card {
-  background: #1e293b;
-  padding: 20px;
-  border-radius: 15px;
-  margin: 15px 0;
-}
-input, select, button {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  border-radius: 8px;
-  border: none;
-  box-sizing: border-box;
-}
-button {
-  background: #22c55e;
-  color: #06120a;
-  font-weight: bold;
-  cursor: pointer;
-}
-.balance {
-  font-size: 28px;
-  color: #38e07b;
-  text-align: center;
-}
-.item {
-  border-bottom: 1px solid #475569;
-  padding: 10px 0;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f5;color:#18352d;font-family:Arial,sans-serif}
+header{background:#164536;color:white;padding:24px 18px}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0;color:#c5e4d7}
+.container{max-width:850px;margin:auto;padding:15px}
+.card{background:white;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0000000b}
+h2{font-size:20px;margin:0 0 16px}
+h3{margin-top:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:15px 0}
+.tab{width:auto;white-space:nowrap;border:0;border-radius:10px;padding:12px 17px;background:#e2eee8;color:#164536;font-weight:bold}
+.tab.active{background:#164536;color:white}
+input,select{width:100%;padding:13px;border:1px solid #ccd9d2;border-radius:9px;font-size:16px;background:white}
+label{display:block;margin:13px 0 6px;color:#64736b;font-size:14px}
+button{cursor:pointer}
+.primary{width:100%;padding:14px;border:0;border-radius:10px;background:#168052;color:white;font-size:16px;font-weight:bold;margin-top:15px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eff6f1;padding:15px;border-radius:13px;min-width:0}
+.stat small{display:block;color:#687a70;margin-bottom:10px}
+.stat strong{font-size:21px;overflow-wrap:anywhere}
+.green{color:#168052}
+.red{color:#d04444}
+.item{padding:13px 0;border-bottom:1px solid #e5ece7}
+.item:last-child{border:0}
+.item small{color:#75847b}
+.delete{background:#fff0ef;color:#c33;border:0;padding:8px;border-radius:7px}
+.secondary{background:#e7f1eb;color:#164536;border:0;padding:12px;border-radius:9px;margin-top:10px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:500px}
+th,td{padding:11px;border-bottom:1px solid #e5ece7;text-align:left}
+th{background:#eaf3ed}
+.empty{text-align:center;color:#84928a;padding:20px}
+.footer{text-align:center;color:#89968f;padding:20px;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:420px){.container{padding:10px}.card{padding:14px}.stat strong{font-size:18px}}
 </style>
 </head>
-
 <body>
+
+<header>
+<h1> MONEY DAILY</h1>
+<p>Daily Money Management System</p>
+</header>
+
 <div class="container">
 
-<h1> MONEY DAILY</h1>
-<p style="text-align:center">Daily Money Tracker</p>
+<div class="tabs">
+<button class="tab active" onclick="showTab('dashboard',this)">စာရင်းချုပ်</button>
+<button class="tab" onclick="showTab('add',this)">ငွေစာရင်းထည့်ရန်</button>
+<button class="tab" onclick="showTab('history',this)">မှတ်တမ်းများ</button>
+</div>
 
+<section id="dashboard">
 <div class="card">
-<h3>လက်ကျန်ငွေ</h3>
-<div class="balance" id="balance">0 </div>
-<p>ဝင်ငွေ: <span id="income">0</span> </p>
-<p>ထွက်ငွေ: <span id="expense">0</span> </p>
+<h2> ငွေစာရင်းချုပ်</h2>
+<label>လ ရွေးချယ်ရန်</label>
+<input type="month" id="month" onchange="render()">
+<div class="summary" style="margin-top:15px">
+<div class="stat">
+<small>ဝင်ငွေ</small>
+<strong class="green" id="income">0</strong>
+</div>
+<div class="stat">
+<small>ထွက်ငွေ</small>
+<strong class="red" id="expense">0</strong>
+</div>
+<div class="stat">
+<small>လက်ကျန်ငွေ</small>
+<strong id="balance">0</strong>
+</div>
+<div class="stat">
+<small>အမြတ် / အရှုံး</small>
+<strong id="profit">0</strong>
+</div>
+</div>
 </div>
 
 <div class="card">
-<h3>ငွေစာရင်းထည့်ရန်</h3>
+<h2> ယခုလစာရင်း</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ရက်စွဲ</th>
+<th>အကြောင်းအရာ</th>
+<th>အမျိုးအစား</th>
+<th>ငွေပမာဏ</th>
+</tr>
+</thead>
+<tbody id="monthRows"></tbody>
+</table>
+</div>
+</div>
+</section>
 
-<input id="description" placeholder="အကြောင်းအရာ">
+<section id="add" hidden>
+<div class="card">
+<h2> ငွေစာရင်းထည့်ရန်</h2>
 
+<label>အကြောင်းအရာ</label>
+<input id="description" placeholder="ဥပမာ - ပစ္စည်းရောင်းရငွေ">
+
+<label>အမျိုးအစား</label>
 <select id="type">
 <option value="income">ဝင်ငွေ</option>
 <option value="expense">ထွက်ငွေ</option>
 </select>
 
-<input id="amount" type="number" placeholder="ငွေပမာဏ">
+<label>ငွေပေးချေမှု</label>
+<select id="payment">
+<option value="Cash">ငွေသား</option>
+<option value="KPay">KPay</option>
+<option value="WavePay">WavePay</option>
+<option value="Bank">Bank</option>
+<option value="Other">အခြား</option>
+</select>
 
-<button onclick="addEntry()">စာရင်းထည့်မည်</button>
+<label>ငွေပမာဏ (ဘတ်)</label>
+<input id="amount" type="number" min="0.01" step="any" placeholder="ငွေပမာဏ">
+
+<label>ရက်စွဲ</label>
+<input id="date" type="date">
+
+<button class="primary" onclick="addEntry()">စာရင်းသိမ်းမည်</button>
 </div>
+</section>
 
+<section id="history" hidden>
 <div class="card">
-<h3> မှတ်တမ်းများ</h3>
-<div id="history"></div>
-<button onclick="clearEntries()" style="background:#ef4444;color:white">
-စာရင်းအားလုံးဖျက်မည်
-</button>
+<h2> ငွေစာရင်းမှတ်တမ်းများ</h2>
+<input id="search" placeholder="အကြောင်းအရာ ရှာရန်..." oninput="renderHistory()">
+<div id="historyList"></div>
+<button class="secondary" onclick="exportCSV()">Excel အတွက် CSV ထုတ်ရန်</button>
 </div>
+</section>
 
+<div class="footer">MONEY DAILY  Smart Money Management</div>
 </div>
 
 <script>
-let entries = JSON.parse(localStorage.getItem("moneyEntries") || "[]");
+let entries=JSON.parse(localStorage.getItem("moneyEntries")||"[]");
 
-function save() {
-  localStorage.setItem("moneyEntries", JSON.stringify(entries));
+function save(){
+ localStorage.setItem("moneyEntries",JSON.stringify(entries));
 }
 
-function addEntry() {
-  let description = document.getElementById("description").value;
-  let amount = Number(document.getElementById("amount").value);
-  let type = document.getElementById("type").value;
+function money(n){
+ return Number(n||0).toLocaleString("en-US")+" ဘတ်";
+}
 
-  if (!description || amount <= 0) {
-    alert("အကြောင်းအရာနှင့် ငွေပမာဏ ဖြည့်ပါ");
-    return;
-  }
+function getDate(e){
+ if(e.dateISO && /^\d{4}-\d{2}-\d{2}$/.test(e.dateISO)) return e.dateISO;
+ if(e.date && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) return e.date;
+ if(e.date){
+  let d=new Date(e.date);
+  if(!isNaN(d)) return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ }
+ return "";
+}
 
-  entries.push({
-    description,
-    amount,
-    type,
-    date: new Date().toLocaleDateString()
+function showTab(id,btn){
+ document.querySelectorAll("section").forEach(s=>s.hidden=true);
+ document.getElementById(id).hidden=false;
+ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="history") renderHistory();
+}
+
+function addEntry(){
+ let description=document.getElementById("description").value.trim();
+ let amount=Number(document.getElementById("amount").value);
+ let type=document.getElementById("type").value;
+ let payment=document.getElementById("payment").value;
+ let dateISO=document.getElementById("date").value;
+
+ if(!description||amount<=0||!dateISO){
+  alert("အချက်အလက်အားလုံး ဖြည့်ပေးပါ");
+  return;
+ }
+
+ entries.push({description,amount,type,payment,dateISO,date:dateISO});
+ save();
+ document.getElementById("description").value="";
+ document.getElementById("amount").value="";
+ render();
+ alert("စာရင်းသိမ်းပြီးပါပြီ");
+ showTab("dashboard",document.querySelectorAll(".tab")[0]);
+}
+
+function render(){
+ let month=document.getElementById("month").value;
+ let filtered=entries.filter(e=>!month||getDate(e).startsWith(month));
+ let income=0,expense=0;
+
+ filtered.forEach(e=>{
+  if(e.type==="income") income+=Number(e.amount);
+  else expense+=Number(e.amount);
+ });
+
+ document.getElementById("income").textContent=money(income);
+ document.getElementById("expense").textContent=money(expense);
+ document.getElementById("balance").textContent=money(income-expense);
+ document.getElementById("profit").textContent=money(income-expense);
+
+ let rows=document.getElementById("monthRows");
+ rows.innerHTML="";
+
+ if(filtered.length===0){
+  rows.innerHTML='<tr><td colspan="4" class="empty">စာရင်းမရှိသေးပါ</td></tr>';
+ }else{
+  filtered.slice().reverse().forEach(e=>{
+   let tr=document.createElement("tr");
+   [getDate(e)||e.date||"",e.description,e.type==="income"?"ဝင်ငွေ":"ထွက်ငွေ",money(e.amount)].forEach((v,i)=>{
+    let td=document.createElement("td");
+    td.textContent=v;
+    if(i===3) td.className=e.type==="income"?"green":"red";
+    tr.appendChild(td);
+   });
+   rows.appendChild(tr);
   });
-
-  save();
-  render();
-
-  document.getElementById("description").value = "";
-  document.getElementById("amount").value = "";
+ }
 }
 
-function render() {
-  let income = 0;
-  let expense = 0;
-  let history = document.getElementById("history");
+function renderHistory(){
+ let list=document.getElementById("historyList");
+ let q=document.getElementById("search").value.toLowerCase();
+ list.innerHTML="";
+ let found=entries.map((e,i)=>({...e,index:i})).filter(e=>
+  String(e.description).toLowerCase().includes(q)||
+  String(e.payment||"").toLowerCase().includes(q)
+ ).reverse();
 
-  history.innerHTML = "";
+ if(found.length===0){
+  list.innerHTML='<div class="empty">မှတ်တမ်းမရှိသေးပါ</div>';
+  return;
+ }
 
-  entries.forEach(entry => {
-    if (entry.type === "income") income += entry.amount;
-    else expense += entry.amount;
+ found.forEach(e=>{
+  let div=document.createElement("div");
+  div.className="item";
 
-    let div = document.createElement("div");
-    div.className = "item";
+  let title=document.createElement("strong");
+  title.textContent=e.description;
 
-    let title = document.createElement("strong");
-    title.textContent = entry.description;
+  let detail=document.createElement("div");
+  detail.innerHTML="";
+  let info=document.createElement("small");
+  info.textContent=(getDate(e)||e.date||"")+"  "+(e.payment||"Cash")+"  "+(e.type==="income"?"ဝင်ငွေ":"ထွက်ငွေ");
 
-    let detail = document.createElement("p");
-    detail.textContent =
-      entry.date + " | " +
-      (entry.type === "income" ? "+" : "-") +
-      entry.amount + " ";
+  let amount=document.createElement("p");
+  amount.className=e.type==="income"?"green":"red";
+  amount.textContent=(e.type==="income"?"+":"-")+money(e.amount);
 
-    div.append(title, detail);
-    history.appendChild(div);
-  });
-
-  document.getElementById("income").textContent = income;
-  document.getElementById("expense").textContent = expense;
-  document.getElementById("balance").textContent =
-    (income - expense) + " ";
-}
-
-function clearEntries() {
-  if (confirm("စာရင်းအားလုံးဖျက်မှာ သေချာပါသလား?")) {
-    entries = [];
+  let del=document.createElement("button");
+  del.className="delete";
+  del.textContent="ဖျက်ရန်";
+  del.onclick=()=>{
+   if(confirm("ဒီစာရင်းတစ်ခုကို ဖျက်မှာ သေချာပါသလား?")){
+    entries.splice(e.index,1);
     save();
     render();
-  }
+    renderHistory();
+   }
+  };
+
+  div.append(title,info,amount,del);
+  list.appendChild(div);
+ });
 }
 
+function exportCSV(){
+ let lines=[["Date","Description","Type","Payment","Amount"]];
+ entries.forEach(e=>{
+  lines.push([getDate(e)||e.date||"",e.description,e.type,e.payment||"",e.amount]);
+ });
+ let csv="\uFEFF"+lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ let blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="MONEY-DAILY.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+document.getElementById("month").value=new Date().toISOString().slice(0,7);
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
 render();
 </script>
-
 </body>
 </html>
