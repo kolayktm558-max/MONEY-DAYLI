@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONEY DAILY</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 {
+  text-align: center;
+  color: #38e07b;
+}
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px 0;
+}
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+  box-sizing: border-box;
+}
+button {
+  background: #22c55e;
+  color: #06120a;
+  font-weight: bold;
+  cursor: pointer;
+}
+.balance {
+  font-size: 28px;
+  color: #38e07b;
+  text-align: center;
+}
+.item {
+  border-bottom: 1px solid #475569;
+  padding: 10px 0;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1> MONEY DAILY</h1>
+<p style="text-align:center">Daily Money Tracker</p>
+
+<div class="card">
+<h3>လက်ကျန်ငွေ</h3>
+<div class="balance" id="balance">0 </div>
+<p>ဝင်ငွေ: <span id="income">0</span> </p>
+<p>ထွက်ငွေ: <span id="expense">0</span> </p>
+</div>
+
+<div class="card">
+<h3>ငွေစာရင်းထည့်ရန်</h3>
+
+<input id="description" placeholder="အကြောင်းအရာ">
+
+<select id="type">
+<option value="income">ဝင်ငွေ</option>
+<option value="expense">ထွက်ငွေ</option>
+</select>
+
+<input id="amount" type="number" placeholder="ငွေပမာဏ">
+
+<button onclick="addEntry()">စာရင်းထည့်မည်</button>
+</div>
+
+<div class="card">
+<h3> မှတ်တမ်းများ</h3>
+<div id="history"></div>
+<button onclick="clearEntries()" style="background:#ef4444;color:white">
+စာရင်းအားလုံးဖျက်မည်
+</button>
+</div>
+
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem("moneyEntries") || "[]");
+
+function save() {
+  localStorage.setItem("moneyEntries", JSON.stringify(entries));
+}
+
+function addEntry() {
+  let description = document.getElementById("description").value;
+  let amount = Number(document.getElementById("amount").value);
+  let type = document.getElementById("type").value;
+
+  if (!description || amount <= 0) {
+    alert("အကြောင်းအရာနှင့် ငွေပမာဏ ဖြည့်ပါ");
+    return;
+  }
+
+  entries.push({
+    description,
+    amount,
+    type,
+    date: new Date().toLocaleDateString()
+  });
+
+  save();
+  render();
+
+  document.getElementById("description").value = "";
+  document.getElementById("amount").value = "";
+}
+
+function render() {
+  let income = 0;
+  let expense = 0;
+  let history = document.getElementById("history");
+
+  history.innerHTML = "";
+
+  entries.forEach(entry => {
+    if (entry.type === "income") income += entry.amount;
+    else expense += entry.amount;
+
+    let div = document.createElement("div");
+    div.className = "item";
+
+    let title = document.createElement("strong");
+    title.textContent = entry.description;
+
+    let detail = document.createElement("p");
+    detail.textContent =
+      entry.date + " | " +
+      (entry.type === "income" ? "+" : "-") +
+      entry.amount + " ";
+
+    div.append(title, detail);
+    history.appendChild(div);
+  });
+
+  document.getElementById("income").textContent = income;
+  document.getElementById("expense").textContent = expense;
+  document.getElementById("balance").textContent =
+    (income - expense) + " ";
+}
+
+function clearEntries() {
+  if (confirm("စာရင်းအားလုံးဖျက်မှာ သေချာပါသလား?")) {
+    entries = [];
+    save();
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
